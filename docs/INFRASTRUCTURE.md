@@ -56,7 +56,7 @@ Current baseline: `lab-2026.02` (laboratory superproject `cea853b`, Pipeline 211
 | L0 | `./gsm build` without a profile (host toolchain) | none about the laboratory |
 | L1 | build + link in the profile's image against exactly the baseline | "builds and links against baseline B for target T" |
 | L2 | static checks (`./gsm --profile P check`): ELF machine/interpreter, NEEDED closure, RPATH hygiene, highest GLIBC/GLIBCXX vs the target caps; references to kernel capabilities newer than the target kernel | "statically conformant"; kernel findings are **static** |
-| L3 | unit tests (`build --check`) in the AMD64 container | "unit tests pass on the HOST kernel"; not executed for ARM64 |
+| L3 | unit tests (`build --check`) in the AMD64 container, as the invoking user's uid (not root) | "unit tests pass on the HOST kernel"; not executed for ARM64 |
 | L4 | integration tests in the available test environment | as recorded, with its environment |
 | L5 | runtime on the LX2160A (board kit) | the only runtime-compatibility claim |
 
@@ -73,7 +73,7 @@ Every run writes `_targets/<profile>/evidence/<run>/` (`manifest.txt`, `sources.
 ./gsm image build|verify <environment>   # build the locked image; verify installed == lock
 ./gsm --profile <p> sources verify|fetch|deps
 ./gsm --profile <p> build [--check] [--jobs N] [--with <component>=<path>[@<ref>]] [component...]
-./gsm --profile <p> check [component...]
+./gsm --profile <p> check [--with <component>=<path>[@<ref>]] [component...]
 ./gsm --profile <p> evidence list|show [run]|compare <run> <run>
 ./gsm preserve snapshot <dir> | compare <a.json> <b.json> [--expect <rules.json>]
 ```
@@ -85,7 +85,9 @@ before and carries no laboratory claim.
 `--with osmo-bsc=apps/osmo-bsc` replaces one component by a developer tree (its tracked files as they are in the work
 tree; `@<ref>` exports a commit instead). Everything else stays at the baseline. The evidence records the overlay's
 commit, whether it was modified, and a hash of the modification. This is how A-worker and any downstream fork are
-validated: the baseline is never adapted to them.
+validated: the baseline is never adapted to them. A developer tree that is not a submodule lives in `_work/<name>`
+(ignored; e.g. `_work/osmo-bsc-aworker`, the A-worker port), so no submodule's refs or checkout change.
+`check --with` runs the static checks on that overlay's build.
 
 ## 5. Sources and preservation
 
@@ -126,7 +128,8 @@ verifies that the static checker reports each of them.
 
 | Profile | L1 build | L2 static | L3 tests | Open points |
 |---|---|---|---|---|
-| lab-amd64 (BSC node) | liburing .. osmo-bsc 1.14.0: PASS | PASS (highest GLIBC_2.25); kernel verdict withheld (Intel-node kernel unknown) | 5 PASS; libosmocore io_uring test FAILS in the container (seccomp denies io_uring_setup; environment-caused, recorded) | A-worker overlay: configure requires libosmocore >= 1.14.2 (baseline 1.12.1) |
+| lab-amd64 (BSC node) | liburing .. osmo-bsc 1.14.0: PASS | PASS (highest GLIBC_2.25); kernel verdict withheld (Intel-node kernel unknown) | 5 PASS; libosmocore io_uring test FAILS in the container (seccomp denies io_uring_setup; environment-caused, recorded) | Intel-node kernel: run `probes/bsc-node.sh` on the node |
+| lab-amd64 + A-worker (`--with osmo-bsc=_work/osmo-bsc-aworker@<ref>`) | PASS | PASS (highest GLIBC_2.27 = cap); kernel verdict withheld | 27/27 PASS; L4 `contrib/aworker/l4-sigtran-e2e.sh` 28/28 (SCTP, host kernel) | see `reports/aworker-intel-port.md` |
 | lab-arm64 (BTS/TRX node) | liburing .. osmo-bts 1.10.0: PASS; osmo-trx BLOCKED | PASS (AArch64, highest GLIBC_2.25); liburing: io_uring syscalls need Linux >= 5.1 (static finding vs 4.19.90) | not executable on the AMD64 host | osmo-trx 1.7.2 back end (reports/osmo-trx-1.7.2-backends.md); board facts (L5) |
 
 Run evidence lives in `_targets/<profile>/evidence/` and is reproduced by re-running the commands above.

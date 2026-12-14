@@ -15,7 +15,7 @@ bsc.os	Ubuntu 18.04	selected	project owner	2026-12-14
 bsc.os.point_release	18.04.5 base archive (8ff20b47...)	provisional	only the provided archive; the lab host point release is not measured	2026-12-14
 bsc.gcc	7.5	selected	project owner	2026-12-14
 bsc.glibc	2.27	selected	project owner	2026-12-14
-bsc.kernel	unknown	unknown	the Intel node kernel was never measured	2026-12-14
+bsc.kernel	unknown	unknown	the Intel node kernel was never measured; read-only probe: probes/bsc-node.sh (run on the node)	2026-12-14
 bsc.system_packages	essentials list (names only)	lab-config	company gsm-main config/ess.conf (no versions)	2026-12-14
 bsc.system_package_versions	snapshot 20261201T000000Z of bionic	provisional	no lab dpkg -l available	2026-12-14
 bts.board	NXP LX2160A, 16 x Cortex-A72 r0p3, 900-2200 MHz	board-measured	gsm-lx2160 analysis/b1-board-results/vbts-diag-20230302-220706/context.txt	2026-12-12
@@ -44,3 +44,8 @@ liburing.pkgconfig_version	2.0 (tag liburing-2.1 ships liburing.spec "Version: 2
 container.io_uring	io_uring_setup denied (EPERM) by Docker default seccomp	derived	lab-amd64 run 20261214T130535-build, libosmocore test 87	2026-12-14
 bts.liburing_runtime	the ARM64 libosmocore links liburing.so.2 (lab build defaults): it must exist on the board	derived	lab-arm64 L2 check (NEEDED), board libraries unknown	2026-12-14
 bts.io_uring_references	liburing references io_uring_setup/enter/register (Linux >= 5.1); board kernel 4.19.90	derived	lab-arm64 L2 kernel-static finding; runtime not verified	2026-12-14
+lib.libosmocore.fd_register_cloexec	1.12.1 osmo_fd_register() sets O_NONBLOCK and FD_CLOEXEC on the descriptor; 'log stderr' / 'log file' (default write-queue mode) register descriptor 2 / the file: a program they exec() starts without stderr unless it restores it	derived	libosmocore 1.12.1 src/core/select.c osmo_fd_register, src/core/logging.c log_target_file_switch_to_wqueue; observed in aworker_supervisor_proc (fd 2 closed in the exec'ed worker)	2026-12-14
+lib.libosmocore.log_file_modes	1.12.1: 'log file FILE [blocking-io]', default = write queue (O_APPEND|O_NONBLOCK write() per message), blocking-io = stdio stream; no log_target_file_set_nonblock() (1.13.0)	derived	libosmocore 1.12.1 src/vty/logging_vty.c; commit 10f3cf69 first in 1.13.0	2026-12-14
+lib.libosmocore.osmo_io_short_send	1.12.1 poll back end: a short send's remainder is re-queued silently and sent as its own write; sendmsg() returning 0 is reported as the completion (not re-queued)	derived	libosmocore 1.12.1 src/core/osmo_io.c iofd_handle_send_completion; A-worker aworker_ipc tests L14/L15	2026-12-14
+lib.libosmo-sigtran.asp_listen	2.2.1: 'listen' (xUA server) cannot be configured in ASP role (osmo-bsc): the BSC is an M3UA client only; 2.3.0 commit ca40fb4 allows it	derived	libosmo-sigtran 2.2.1 src/ss7_vty.c; git log 2.2.1..2.3.0	2026-12-14
+bsc.aworker.base	A-worker replayed onto osmo-bsc 1.14.0 (59 commits from 1.15.0..887958237) + port commits; branch aworker/lab-1.14.0 in _work/osmo-bsc-aworker	selected	project owner: A-worker runs with osmo-bsc 1.14.0 / libosmocore 1.12.1 (milestone 2026-12-14)	2026-12-14

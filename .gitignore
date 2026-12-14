@@ -7,3 +7,5 @@ __pycache__/
 # laboratory-baseline infrastructure: mirrors, image logs and profile work areas (docs/INFRASTRUCTURE.md)
 /_cache/
 /_targets/
+# developer clones made for overlay builds (e.g. the A-worker port); never submodules
+/_work/

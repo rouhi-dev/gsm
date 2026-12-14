@@ -6,6 +6,7 @@
 # For every component, in the given (dependency) order:
 #   fresh copy of the verified source export (_targets/<p>/src/<c>, written by baseline.py) -> _targets/<p>/build/<c>
 #   autoreconf + configure with the laboratory prefix/flags (baseline build.conf) + make [+ make check] + make install
+#   (make check runs as the invoking user's uid/gid, not as root: tests of permissions and uids mean what they say)
 #   into its own stage _targets/<p>/stage/<c>, then replayed into the container's target root so dependents use it.
 # Results: _targets/<p>/evidence/<run>/results.tsv  (component, level, check, status, detail) + logs/<run>/<c>.log
 set -uo pipefail
@@ -88,8 +89,9 @@ for c in "${COMPS[@]}"; do
 				[[ "$sp" == "${first_sp}" || "$sp" == . ]] && say "$c" L3 unit-tests SKIPPED "${CHECK[$c]#none: }"
 			elif [[ "$PROFILE_MODE" == cross ]]; then
 				[[ "$sp" == "${first_sp}" || "$sp" == . ]] && say "$c" L3 unit-tests SKIPPED "ARM64 binaries are not executable on the AMD64 build host (no approved emulation)"
-			elif step check make -C "$o" -j"$JOBS" check; then
-				say "$c" L3 unit-tests PASS "$sp: $(grep -hE 'tests? (was|were) successful|^# PASS|tests? were skipped' "$log" | tail -2 | tr '\n' ' ') [container, HOST kernel $(uname -r)]"
+			elif chown -R "$HOST_UID:$HOST_GID" "$b" &&
+			     step check chroot --userspec="$HOST_UID:$HOST_GID" / env HOME=/tmp make -C "$o" -j"$JOBS" check; then
+				say "$c" L3 unit-tests PASS "$sp: $(grep -hE 'tests? (was|were) successful|^# PASS|tests? were skipped' "$log" | tail -2 | tr '\n' ' ') [container, HOST kernel $(uname -r), uid $HOST_UID]"
 			else
 				say "$c" L3 unit-tests FAIL "$sp: $(grep -hE '^ *[0-9]+: .*FAILED|tests? failed|^# FAIL' "$log" | tail -4 | tr '\n' ' ')"
 				failed=""; find "$o" -path '*testsuite.dir/*/testsuite.log' -exec cp --parents {} "$LOGD/" \; 2>/dev/null

@@ -154,6 +154,12 @@ container_run() { # script args... : run lib/gsm/<script> in the profile's envir
 		"$ENV_TAG" bash "$INFRA/$1" "${@:2}"
 }
 
+# an overlay run works in its own area, so the profile's baseline stages are never replaced or deleted
+overlay_work() { # [overlay specs] -> WORK
+	WORK="$PTGT"
+	if (( $# )); then WORK="$PTGT/overlays/$(printf '%s_' "$@" | tr -c 'A-Za-z0-9._=-' '-' | sed 's/_$//')"; fi
+}
+
 profile_build() { # [--check] [--jobs N] [--with c=path[@ref]] [components]
 	local check=0 jobs; jobs="$(nproc 2>/dev/null || echo 2)"; local sel=() with=()
 	while (( $# )); do case "$1" in
@@ -162,9 +168,7 @@ profile_build() { # [--check] [--jobs N] [--with c=path[@ref]] [components]
 	[[ -n "${PROFILE_BLOCKED:-}" ]] && { fail "profile $PROFILE is blocked: $PROFILE_BLOCKED"; return 1; }
 	(( ${#sel[@]} )) || read -r -a sel <<<"$PROFILE_COMPONENTS"
 	RUN_ID="$(date +%Y%m%dT%H%M%S)-build"
-	# an overlay run works in its own area, so the profile's baseline stages are never replaced or deleted
-	WORK="$PTGT"
-	if (( ${#with[@]} )); then WORK="$PTGT/overlays/$(printf '%s_' "${with[@]}" | tr -c 'A-Za-z0-9._=-' '-' | sed 's/_$//')"; fi
+	overlay_work "${with[@]}"
 	mkdir -p "$WORK/evidence/$RUN_ID"
 	head1 "Profile $PROFILE: $PROFILE_DESCRIPTION"
 	echo "       run $RUN_ID | components: ${sel[*]}${with:+ | overlays: ${with[*]}}"
@@ -178,13 +182,19 @@ profile_build() { # [--check] [--jobs N] [--with c=path[@ref]] [components]
 	return $rc
 }
 
-profile_check() { # static checks (L2) of what the profile has installed into its stage
+profile_check() { # [--with c=path[@ref]] [components]: static checks (L2) of the profile's (or an overlay's) stage
+	local sel=() with=()
+	while (( $# )); do case "$1" in
+		--with) with+=("$2"); shift 2;; --with=*) with+=("${1#*=}"); shift;;
+		-*) die "check: unknown option $1";; *) sel+=("$1"); shift;; esac; done
 	RUN_ID="$(date +%Y%m%dT%H%M%S)-check"
-	mkdir -p "$PTGT/evidence/$RUN_ID"
-	head1 "Profile $PROFILE: static ABI + kernel-capability checks (L2)"
-	container_run check.sh "$@"
+	overlay_work "${with[@]}"
+	[[ "$WORK" == "$PTGT" || -d "$WORK/stage" ]] || { fail "no overlay build in ${WORK#$ROOT/}: build it first"; return 1; }
+	mkdir -p "$WORK/evidence/$RUN_ID"
+	head1 "Profile $PROFILE: static ABI + kernel-capability checks (L2)${with:+ | overlays: ${with[*]}}"
+	container_run check.sh "${sel[@]}"
 	local rc=$?
-	evidence_summary "$PTGT/evidence/$RUN_ID"
+	evidence_summary "$WORK/evidence/$RUN_ID"
 	return $rc
 }
 

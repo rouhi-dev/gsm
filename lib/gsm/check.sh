@@ -10,25 +10,28 @@ set -uo pipefail
 shopt -s nullglob
 # shellcheck disable=SC1090
 source "$TARGET_CONF"
-EV="$PTGT/evidence/$RUN_ID"; mkdir -p "$EV"; RES="$EV/results.tsv"; : >> "$RES"
+WORK="${WORK:-$PTGT}"   # an overlay's area: its own stage/src are checked; the baseline stages complete the NEEDED closure
+EV="$WORK/evidence/$RUN_ID"; mkdir -p "$EV"; RES="$EV/results.tsv"; : >> "$RES"
 trap 'chown -R "$HOST_UID:$HOST_GID" "$PTGT" 2>/dev/null' EXIT
 rec() { printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" >> "$RES"; printf '%-16s %-3s %-13s %-8s %s\n' "$1" "$2" "$3" "$4" "$5"; }
 vmax() { sort -V | tail -1; }
 vle() { [[ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" == "$1" ]]; }
 { echo "profile      $PROFILE"; echo "run          $RUN_ID"; echo "image        $ENV_TAG"; echo "target       $TARGET_NAME"; } > "$EV/manifest.txt"
 
-comps=("$@"); (( ${#comps[@]} )) || for d in "$PTGT"/stage/*/; do comps+=("$(basename "$d")"); done
+comps=("$@"); (( ${#comps[@]} )) || for d in "$WORK"/stage/*/; do comps+=("$(basename "$d")"); done
 if [[ $TARGET_ARCH == aarch64 ]]; then
 	SYS="/opt/sysroot/lib/$TARGET_TRIPLET /opt/sysroot/usr/lib/$TARGET_TRIPLET /usr/$TARGET_TRIPLET/lib /opt/sysroot/usr/lib"
 else
 	SYS="/lib/$TARGET_TRIPLET /usr/lib/$TARGET_TRIPLET /lib64 /usr/lib"
 fi
-STAGELIBS=$(for d in "$PTGT"/stage/*/; do for l in usr/local/lib usr/lib lib; do [[ -d "$d$l" ]] && printf '%s ' "$d$l"; done; done)
+STAGELIBS=$(for d in "$WORK"/stage/*/ $([[ "$WORK" != "$PTGT" ]] && echo "$PTGT"/stage/*/); do for l in usr/local/lib usr/lib lib; do [[ -d "$d$l" ]] && printf '%s ' "$d$l"; done; done)
 CAPS="$(dirname "$TARGET_CONF")/${TARGET_KERNEL_CAPS:-none}"
 
 printf '%-16s %-3s %-13s %-8s %s\n' COMPONENT LVL CHECK STATUS DETAIL
 for c in "${comps[@]}"; do
-	st="$PTGT/stage/$c"; [[ -d "$st" ]] || { rec "$c" L2 elf-abi FAIL "not staged (build it first)"; continue; }
+	st="$WORK/stage/$c" srcd="$WORK/src/$c"
+	[[ -d "$st" ]] || { st="$PTGT/stage/$c" srcd="$PTGT/src/$c"; }
+	[[ -d "$st" ]] || { rec "$c" L2 elf-abi FAIL "not staged (build it first)"; continue; }
 	n=0 bad=() glibc="" glibcxx=""
 	while read -r f; do
 		head -c4 "$f" 2>/dev/null | grep -q $'\x7fELF' || continue
@@ -53,7 +56,7 @@ for c in "${comps[@]}"; do
 
 	# kernel capabilities (static)
 	if [[ ! -f "$CAPS" ]]; then
-		hits=$(grep -rhoE '\b(SYS|__NR)_(pidfd_[a-z_]+|close_range|io_uring_[a-z]+|clone3|openat2)\b' "$PTGT/src/$c" 2>/dev/null | sort -u | tr '\n' ' ')
+		hits=$(grep -rhoE '\b(SYS|__NR)_(pidfd_[a-z_]+|close_range|io_uring_[a-z]+|clone3|openat2)\b' "$srcd" 2>/dev/null | sort -u | tr '\n' ' ')
 		rec "$c" L2 kernel-static INFO "target kernel unknown (facts.tsv): no verdict${hits:+; references: $hits}"
 		continue
 	fi
@@ -62,7 +65,7 @@ for c in "${comps[@]}"; do
 		[[ "$kind" =~ ^(syscall|feature)$ ]] || continue
 		vle "$ver" "$TARGET_KERNEL" && continue                       # available on the target kernel
 		pat="\\b$name\\b"; [[ $kind == syscall ]] && pat="\\b(SYS_|__NR_)$name\\b|\\b$name[[:space:]]*\\("
-		loc=$(grep -rnE "$pat" "$PTGT/src/$c" --include='*.[ch]' --include='*.cpp' --include='*.cc' 2>/dev/null | head -3 | sed "s#$PTGT/src/##" | cut -d: -f1,2 | tr '\n' ' ')
+		loc=$(grep -rnE "$pat" "$srcd" --include='*.[ch]' --include='*.cpp' --include='*.cc' 2>/dev/null | head -3 | sed "s#${srcd%/*}/##" | cut -d: -f1,2 | tr '\n' ' ')
 		imp=$(for f in $(find "$st" -type f); do readelf --dyn-syms -W "$f" 2>/dev/null | awk -v s="$name" '$7=="UND" && $8 ~ "^"s"(@|$)"{print "ELF-import"; exit}'; done | head -1)
 		[[ -n "$loc$imp" ]] && finds+=("$name (Linux >= $ver) ${imp:+$imp }${loc}")
 	done < "$CAPS"
