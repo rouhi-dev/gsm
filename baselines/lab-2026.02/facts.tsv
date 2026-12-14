@@ -42,3 +42,5 @@ libosmo-netif.pcap	not installed	provisional	optional (found_pcap); lab state un
 libosmocore.doxygen	not installed	provisional	optional docs (ess.conf: optional); lab state unknown	2026-12-14
 liburing.pkgconfig_version	2.0 (tag liburing-2.1 ships liburing.spec "Version: 2.0"; Makefile derives the .pc version from it)	derived	source of tag liburing-2.1 (liburing.spec:2, Makefile:3); applies to any build of the lab liburing	2026-12-14
 container.io_uring	io_uring_setup denied (EPERM) by Docker default seccomp	derived	lab-amd64 run 20261214T130535-build, libosmocore test 87	2026-12-14
+bts.liburing_runtime	the ARM64 libosmocore links liburing.so.2 (lab build defaults): it must exist on the board	derived	lab-arm64 L2 check (NEEDED), board libraries unknown	2026-12-14
+bts.io_uring_references	liburing references io_uring_setup/enter/register (Linux >= 5.1); board kernel 4.19.90	derived	lab-arm64 L2 kernel-static finding; runtime not verified	2026-12-14

@@ -1,0 +1,14 @@
+# ARM64 TARGET sysroot (Ubuntu 18.04 arm64 from ports): library -dev packages for the BTS/TRX node chain
+# (libosmocore with lab defaults, libosmo-netif, libosmo-abis with DAHDI + ortp, osmo-bts). Closure resolved into
+# sysroot.lock; packages the cross toolchain itself provides (libc6, libc6-dev, linux-libc-dev, libgcc, libstdc++)
+# are taken from the toolchain, not from this sysroot. This sysroot is a SELECTION, not the board root filesystem.
+# dahdi-source!nodeps: only the header /usr/include/dahdi/user.h is needed (libosmo-abis DAHDI default ON).
+# osmo-trx dependencies (fftw3/uhd/...) are added once its back end is decided.
+libtalloc-dev
+libpcsclite-dev
+libusb-1.0-0-dev
+libgnutls28-dev
+libmnl-dev
+libsctp-dev
+libortp-dev
+dahdi-source!nodeps

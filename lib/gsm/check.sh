@@ -48,7 +48,7 @@ for c in "${comps[@]}"; do
 	done < <(find "$st" -type f)
 	[[ -n "$glibc" ]] && ! vle "$glibc" "$TARGET_GLIBC_MAX" && bad+=("needs GLIBC_$glibc > cap $TARGET_GLIBC_MAX")
 	[[ -n "$glibcxx" ]] && ! vle "$glibcxx" "$TARGET_GLIBCXX_MAX" && bad+=("needs GLIBCXX_$glibcxx > cap $TARGET_GLIBCXX_MAX")
-	detail="$n ELF ($TARGET_ELF_MACHINE), highest GLIBC_${glibc:-none}${glibcxx:+, GLIBCXX_$glibcxx} (caps $TARGET_GLIBC_MAX/$TARGET_GLIBCXX_MAX)"
+	detail="$n ELF (target $TARGET_ELF_MACHINE), highest GLIBC_${glibc:-none}${glibcxx:+, GLIBCXX_$glibcxx} (caps $TARGET_GLIBC_MAX/$TARGET_GLIBCXX_MAX)"
 	if (( ${#bad[@]} )); then rec "$c" L2 elf-abi FAIL "$detail; ${bad[*]:0:5}"; else rec "$c" L2 elf-abi PASS "$detail; NEEDED closure complete; no build paths"; fi
 
 	# kernel capabilities (static)

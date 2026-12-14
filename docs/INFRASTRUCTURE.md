@@ -114,3 +114,19 @@ builder is sufficient (buildx is not required).
 
 A new laboratory state is a new `baselines/<id>/`; a new platform is a new `targets/*.conf` (+ environment); a new
 project or fork is a profile and/or `--with`. Nothing project-specific lives in `lib/gsm/`.
+
+## 8. Overlay work areas and self-tests
+
+Overlay runs (`--with`) build in `_targets/<profile>/overlays/<id>/` and only *read* the profile's baseline stages,
+so a failing developer tree can never replace or delete the validated baseline build. `tests/infra/l2-negative.sh`
+plants known defects (x86-64 binary, GLIBC above the cap, missing NEEDED, pidfd/close_range references) and
+verifies that the static checker reports each of them.
+
+## 9. Current status (baseline lab-2026.02)
+
+| Profile | L1 build | L2 static | L3 tests | Open points |
+|---|---|---|---|---|
+| lab-amd64 (BSC node) | liburing .. osmo-bsc 1.14.0: PASS | PASS (highest GLIBC_2.25); kernel verdict withheld (Intel-node kernel unknown) | 5 PASS; libosmocore io_uring test FAILS in the container (seccomp denies io_uring_setup; environment-caused, recorded) | A-worker overlay: configure requires libosmocore >= 1.14.2 (baseline 1.12.1) |
+| lab-arm64 (BTS/TRX node) | liburing .. osmo-bts 1.10.0: PASS; osmo-trx BLOCKED | PASS (AArch64, highest GLIBC_2.25); liburing: io_uring syscalls need Linux >= 5.1 (static finding vs 4.19.90) | not executable on the AMD64 host | osmo-trx 1.7.2 back end (reports/osmo-trx-1.7.2-backends.md); board facts (L5) |
+
+Run evidence lives in `_targets/<profile>/evidence/` and is reproduced by re-running the commands above.

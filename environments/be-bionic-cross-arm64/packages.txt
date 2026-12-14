@@ -1,0 +1,21 @@
+# ARM64 cross-build environment (runs on AMD64): host-side packages (versions resolved into packages.lock).
+gcc-7-aarch64-linux-gnu
+g++-7-aarch64-linux-gnu
+cpp-7-aarch64-linux-gnu
+binutils-aarch64-linux-gnu
+libc6-dev-arm64-cross
+linux-libc-dev-arm64-cross
+libstdc++-7-dev-arm64-cross
+libgcc-7-dev-arm64-cross
+make
+autoconf
+automake
+libtool
+pkg-config
+tar
+git
+ca-certificates
+python3
+file
+binutils
+xz-utils
