@@ -11,6 +11,16 @@
 #   ./gsm bump    <component> <tag|commit> [--push]           move one pin (staged, not committed)
 #
 # Every command prints [ OK ] / [WARN] / [FAIL] lines and exits non-zero if anything failed.
+#
+# Laboratory-baseline infrastructure (docs/INFRASTRUCTURE.md; the commands above are unchanged by it):
+#   ./gsm profile list|show <profile>                         laboratory profiles (node, target, environment)
+#   ./gsm facts [--status <status>]                           laboratory facts and their evidence status
+#   ./gsm image list|base|lock|build|verify <environment>      locked Ubuntu 18.04 build images
+#   ./gsm --profile <p> sources verify|fetch|deps             exact baseline sources: commit/tree/tag provenance
+#   ./gsm --profile <p> build [--check] [--with c=path[@ref]] [component...]   build in the profile's image
+#   ./gsm --profile <p> check                                 static ELF/ABI + kernel-capability checks (L2)
+#   ./gsm --profile <p> evidence list|show|compare            validation evidence and the claims it supports
+#   ./gsm preserve snapshot <dir> | compare <a> <b> [--expect <rules>]   repository preservation fingerprints
 
 set -o pipefail
 shopt -s extglob
@@ -513,11 +523,19 @@ cmd_bump() {
 	echo "Then:   git commit -m \"bump $n to $ref\""
 }
 
+# ---------------------------------------------------------------- laboratory-baseline infrastructure
+# Loaded only for its own commands or with --profile, so every command above keeps its code path and behaviour.
+case "${1:-}" in
+	--profile|--profile=*|profile|facts|image|sources|evidence|preserve)
+		# shellcheck source=lib/gsm/infra.sh
+		source "$ROOT/lib/gsm/infra.sh"; infra_main "$@"; exit $?;;
+esac
+
 # ---------------------------------------------------------------- dispatch
 cmd="${1:-help}"; shift || true
 case "$cmd" in
 	init) cmd_init "$@";; status) cmd_status;; order) cmd_order;; verify) cmd_verify "$@";;
 	doctor) cmd_doctor;; build) cmd_build "$@";; env) cmd_env;; bump) cmd_bump "$@";;
-	help|-h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//';;
+	help|-h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//';;
 	*) die "unknown command '$cmd' (try ./gsm help)";;
 esac

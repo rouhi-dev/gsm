@@ -1,0 +1,24 @@
+# Laboratory baseline lab-2026.02 -- component inventory (tab-separated; the authoritative source for profile builds).
+# Selection: the target versions fixed for the laboratory. Evidence: laboratory superproject https://192.168.80.20/gsm/gsm.git
+# at cea853b ("sync submodules from config by Pipeline 2119", 2026-02-08), local clone ~/Documents/osmocom/gsm, and the company
+# release configuration (.CICD/config.yml). Board-installed versions are NOT recorded here: they are unknown until the board
+# kit measures them (see facts.tsv). Every row is verified by `./gsm sources verify` (commit, tree and tag object).
+#
+# provider:  store:<path>  = object store of an existing submodule of this repository (read-only, git archive)
+#            mirror:<name> = _cache/mirrors/<name>.git, filled by `./gsm sources fetch` (git-ignored)
+# node:      bsc = Intel/AMD64 BSC node   bts = LX2160A/ARM64 BTS/TRX node   both   unknown = deployment not established
+# lab:       evidence for the selection: gitlink / checkout of the lab superproject, company config (cfg), installer (inst)
+# name	selected	tag	tag_object	commit	tree	provider	upstream	lab	node	notes
+liburing	2.1.0	liburing-2.1	74faa672769663fe5b22e99baf7cda41128c9455	41a61c97c2e3df4475c93fdf5026d575ce3f1377	f807b6670afdc2286a687ecb2f270cd3f682e5f6	mirror:liburing	https://github.com/axboe/liburing	checkout+cfg+inst	both	lab superproject GITLINK is liburing-2.13 (e07a859d): conflict recorded, 2.1 selected
+libosmocore	1.12.1	1.12.1	8b2fadc29ff6e5a9b5dee5a3a0ca0a4fa4d3086f	75669daf393b7210d5fd302be1aea6e869e0f825	5d41939226c6339164a74db53db6b597d85be17c	store:libs/libosmocore	https://gitea.osmocom.org/osmocom/libosmocore	gitlink+cfg	both	-
+libosmo-netif	1.7.0	1.7.0	093ba0574dd6a5a2e7c22db7102a081d76e79ff0	36cfceaecdba6acf3cbda75844d017da8178d9b6	0d50d27746eefd2bb77e5682e1310fc75a13383b	store:libs/libosmo-netif	https://gitea.osmocom.org/osmocom/libosmo-netif	gitlink+cfg	both	-
+libosmo-abis	2.1.0	2.1.0	7e47b208bd7d4befc9cca1ff2b48085b2f42d166	4a2c5dc39962448ff3584c66eb0c67ea8ec44c40	ceacde42098a91e82700523f08cf4853ba025dde	store:libs/libosmo-abis	https://gitea.osmocom.org/osmocom/libosmo-abis	gitlink+cfg	both	-
+libosmo-sigtran	2.2.1	2.2.1	9c9a2eb268252c08400103668f895e8daf9a9da7	baa2fd230aa80a11b1f99c8a7e2f893843ac491f	dcb13fc15a909e5b5ac3fcdaad373e01c7a19630	store:libs/libosmo-sigtran	https://gitea.osmocom.org/osmocom/libosmo-sigtran	gitlink+cfg	bsc	-
+osmo-mgw	1.15.0	1.15.0	c5ed47d3c4a72db512a0cc97dac337576c782453	6d340cad2abba3d89e20b001af9a6495a10072be	8e3ff8af6fd3aab4b21766f87be1e51572b170ed	store:apps/osmo-mgw	https://gitea.osmocom.org/cellular-infrastructure/osmo-mgw	gitlink+cfg	bsc	osmo-bsc needs its libosmo-mgcp-client; where the osmo-mgw daemon runs is not established
+osmo-hlr	1.9.2	1.9.2	31616e085ead85685f6c4b0e02f347d7e40122df	f9048a5bfc451782702e01e649d3c949af1de6fd	1da1124086750e776a677b6e30a0b9114487df1d	store:apps/osmo-hlr	https://gitea.osmocom.org/cellular-infrastructure/osmo-hlr	gitlink+cfg	unknown	-
+osmo-msc	1.15.0	1.15.0	7d79a1e30bbe940bbfd5b909398294d0ddad5831	58c3cecc2f414db0fec1713c1beadb93697b5e6c	f018127716e2e6d3d2182332308440cbf1161d19	store:apps/osmo-msc	https://gitea.osmocom.org/cellular-infrastructure/osmo-msc	gitlink+cfg	unknown	-
+osmo-bsc	1.14.0	1.14.0	54acc5f52426a5dfaae8f8f2d4b43d051cc6adb2	a75e19f2d1f0b02da7b712fe84b3671ee3620367	101a9758fb47dd8cb5f2953ceaac36b89fb3fd31	store:apps/osmo-bsc	https://gitea.osmocom.org/cellular-infrastructure/osmo-bsc	gitlink+cfg	bsc	A-worker is validated as an overlay of this component (--with osmo-bsc=...)
+osmo-pcu	1.5.2	1.5.2	1a2c9b8a1faee95c54b1b68acc0df7c7a0406dc8	1e1c397a02c4220ffa896e8d57855d48426aeaa4	b16d060666940f1a50e024e95c0382f765b4f844	mirror:osmo-pcu	https://gitea.osmocom.org/cellular-infrastructure/osmo-pcu	gitlink+cfg	unknown	built on request only (company config)
+osmo-bts	1.10.0	1.10.0	2c7e233e5766319da64a68faabb1192533a0ce02	f9d9d4312032688bf32ff5cb855d095f4c0a3ba8	02cffeec42149048bbeecaeb7eb3ea375ca3a7e1	store:apps/osmo-bts	https://gitea.osmocom.org/cellular-infrastructure/osmo-bts	gitlink+cfg	bts	-
+osmo-trx	1.7.2	1.7.2	84332aab7ba981f078dbbe7bf456b6443055681a	1f701843320a18439019b4c21eaf204586eac079	307a355b8eea59be23801f8f7ef4ae650a868783	store:apps/osmo-trx	https://gitea.osmocom.org/cellular-infrastructure/osmo-trx	selected	bts	UPSTREAM 1.7.2; the lab gitlink is the company fork (variants/osmo-trx-frb.tsv); backend pending evidence (build.conf)
+osmocom-bb	0.2.0	0.2.0	82fff6ed2491e77e768a7c4a4a4f4f55a581e717	d95af8c46e46207d9a496a6e12a3e502a567db68	4042cbe3185de3cb670ff579183a472280c8b5a9	store:apps/osmocom-bb	https://gitea.osmocom.org/phone-side/osmocom-bb	gitlink+cfg	unknown	layer23 EXCLUDED: needs libosmo-gprs, not established as a lab dependency

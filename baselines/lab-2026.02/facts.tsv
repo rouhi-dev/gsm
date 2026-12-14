@@ -1,0 +1,44 @@
+# Laboratory facts, one per line (tab-separated). STATUS is one of:
+#   board-measured  captured on the LX2160A (board kit or diagnostic capture)
+#   lab-repo        laboratory superproject: gitlink or checkout
+#   lab-config      company configuration / installer / essentials list
+#   selected        decided target value (by the project owner)
+#   derived         computed statically from other facts (e.g. kernel version + capability table); NOT measured
+#   provisional     chosen by this infrastructure until evidence exists
+#   unknown         not established
+# A status only changes through new evidence (e.g. `./gsm board-kit import`), never as a side effect of a build.
+# key	value	status	evidence	date
+baseline.id	lab-2026.02	selected	project owner decision; superproject cea853b	2026-12-14
+baseline.lab_superproject	cea853b (Pipeline 2119, 2026-02-08) https://192.168.80.20/gsm/gsm.git	lab-repo	~/Documents/osmocom/gsm	2026-12-14
+bsc.arch	x86_64 (Intel/AMD64)	selected	project owner: osmo-bsc + A-worker run on the Intel node	2026-12-14
+bsc.os	Ubuntu 18.04	selected	project owner	2026-12-14
+bsc.os.point_release	18.04.5 base archive (8ff20b47...)	provisional	only the provided archive; the lab host point release is not measured	2026-12-14
+bsc.gcc	7.5	selected	project owner	2026-12-14
+bsc.glibc	2.27	selected	project owner	2026-12-14
+bsc.kernel	unknown	unknown	the Intel node kernel was never measured	2026-12-14
+bsc.system_packages	essentials list (names only)	lab-config	company gsm-main config/ess.conf (no versions)	2026-12-14
+bsc.system_package_versions	snapshot 20261201T000000Z of bionic	provisional	no lab dpkg -l available	2026-12-14
+bts.board	NXP LX2160A, 16 x Cortex-A72 r0p3, 900-2200 MHz	board-measured	gsm-lx2160 analysis/b1-board-results/vbts-diag-20230302-220706/context.txt	2026-12-12
+bts.os	NXP LSDK 2004 lite (ID=lsdk)	board-measured	same capture	2026-12-12
+bts.kernel	4.19.90-rt35-svn8499 SMP PREEMPT RT, CONFIG_PREEMPT_RT_FULL=y, HZ=250	board-measured	same capture	2026-12-12
+bts.cmdline	isolcpus=1-15 irqaffinity=0, hugepages 1G x3 + 2M x128, mem=30142M	board-measured	same capture	2026-12-12
+bts.cpufreq_governor	ondemand	board-measured	same capture	2026-12-12
+bts.glibc	unknown (>= 2.25: a GLIBC_2.25 package ran)	unknown	same capture (libc in /lib/aarch64-linux-gnu, version not printed)	2026-12-12
+bts.glibc_target	2.27	selected	project owner; build cap for the ARM64 target	2026-12-14
+bts.libstdcxx	unknown	unknown	never measured	2026-12-14
+bts.installed_osmocom	unknown	unknown	never measured (no product running in the capture)	2026-12-14
+bts.rootfs_vs_sysroot	selected Ubuntu 18.04 arm64 sysroot is NOT the board rootfs	selected	project owner	2026-12-14
+bts.io_uring	not available (kernel 4.19 < 5.1)	derived	measured kernel version (capture) + targets/kernel/4.19.90-rt35.caps; runtime unverified + targets/kernel/4.19.90-rt35.caps	2026-12-14
+bts.pidfd	not available (kernel 4.19 < 5.1/5.3)	derived	measured kernel version (capture) + targets/kernel/4.19.90-rt35.caps; runtime unverified + caps table	2026-12-14
+bts.radio	CPRI (/dev/faraz_cpri_N, libfarazcpri)	lab-config	company osmo-trx configs (fork); upstream 1.7.2 backend still open	2026-12-13
+prefix.liburing	/usr	lab-config	company Installation1.sh:73 plain ./configure (liburing default prefix)	2026-12-14
+prefix.osmocom	/usr/local	lab-config	company Installation1.sh:109,139 plain ./configure (autotools default)	2026-12-14
+flags.osmo-trx	--with-uhd CXXFLAGS="-O3 -march=native -msse4.1 -mfma -flto"	lab-config	company Installation1.sh:91, config/build.conf; -march=native: build CPU unknown, NOT translated	2026-12-14
+flags.osmo-bts	--enable-trx	lab-config	company config/build.conf	2026-12-14
+flags.others	(none: configure defaults)	lab-config	company Installation1.sh:139 and config/build.conf	2026-12-14
+osmo-trx.backend.upstream-1.7.2	pending	unknown	no evidence yet; see reports/	2026-12-14
+osmocom-bb.layer23	excluded	unknown	needs libosmo-gprs (configure.ac at 0.2.0), not a lab dependency	2026-12-14
+libosmo-netif.pcap	not installed	provisional	optional (found_pcap); lab state unknown	2026-12-14
+libosmocore.doxygen	not installed	provisional	optional docs (ess.conf: optional); lab state unknown	2026-12-14
+liburing.pkgconfig_version	2.0 (tag liburing-2.1 ships liburing.spec "Version: 2.0"; Makefile derives the .pc version from it)	derived	source of tag liburing-2.1 (liburing.spec:2, Makefile:3); applies to any build of the lab liburing	2026-12-14
+container.io_uring	io_uring_setup denied (EPERM) by Docker default seccomp	derived	lab-amd64 run 20261214T130535-build, libosmocore test 87	2026-12-14

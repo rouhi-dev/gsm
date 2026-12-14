@@ -1,0 +1,49 @@
+# Linux system calls and kernel features newer than 4.19, with the kernel version that introduced them.
+# Used for STATIC checks only: a hit means "this code references a capability the target kernel 4.19.90-rt35 does not
+# have"; whether the code has a working fallback can only be shown by review and by runtime evidence on the board.
+# Sources: the kernel syscall tables (include/uapi/asm-generic/unistd.h, arch/x86/entry/syscalls/syscall_64.tbl) and the
+# upstream commits introducing each item. Format: <kind> <name> <first kernel version> [note]
+syscall	io_uring_setup	5.1
+syscall	io_uring_enter	5.1
+syscall	io_uring_register	5.1
+syscall	pidfd_send_signal	5.1
+syscall	open_tree	5.2
+syscall	move_mount	5.2
+syscall	fsopen	5.2
+syscall	fsconfig	5.2
+syscall	fsmount	5.2
+syscall	fspick	5.2
+syscall	pidfd_open	5.3
+syscall	clone3	5.3
+syscall	openat2	5.6
+syscall	pidfd_getfd	5.6
+syscall	faccessat2	5.8
+syscall	close_range	5.9
+syscall	process_madvise	5.10
+syscall	epoll_pwait2	5.11
+syscall	mount_setattr	5.12
+syscall	landlock_create_ruleset	5.13
+syscall	landlock_add_rule	5.13
+syscall	landlock_restrict_self	5.13
+syscall	memfd_secret	5.14
+syscall	quotactl_fd	5.14
+syscall	process_mrelease	5.15
+syscall	futex_waitv	5.16
+syscall	set_mempolicy_home_node	5.17
+syscall	cachestat	6.5
+syscall	fchmodat2	6.6
+syscall	map_shadow_stack	6.6
+syscall	futex_wake	6.7
+syscall	futex_wait	6.7
+syscall	futex_requeue	6.7
+syscall	statmount	6.8
+syscall	listmount	6.8
+feature	CLONE_PIDFD	5.2	clone() flag
+feature	P_PIDFD	5.4	waitid() idtype
+feature	SO_PEERPIDFD	6.5	socket option
+feature	SCM_PIDFD	6.5	ancillary data
+feature	MFD_NOEXEC_SEAL	6.3	memfd_create flag
+feature	MFD_EXEC	6.3	memfd_create flag
+feature	PIDFD_NONBLOCK	5.10	pidfd_open flag
+feature	CLOSE_RANGE_CLOEXEC	5.11	close_range flag
+feature	RWF_NOWAIT	4.14	(available)

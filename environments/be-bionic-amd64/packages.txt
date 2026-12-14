@@ -1,0 +1,28 @@
+# Intel/AMD64 BSC-node build environment: package NAMES (versions are resolved into packages.lock).
+# Source: the laboratory essentials list (company gsm-main config/ess.conf, class "essential"), restricted to the BSC
+# node build chain, plus the tools this infrastructure needs (python3: libosmocore conv_gen.py; file/binutils: checks).
+# NOT installed (recorded in facts.tsv): libpcap0.8-dev (optional, lab unknown), doxygen (optional docs), uhd/boost/
+# fftw (osmo-trx runs on the ARM64 node), libsystemd-dev (only for --enable-systemd-logging, not used by the lab).
+gcc
+g++
+make
+autoconf
+automake
+libtool
+pkg-config
+tar
+git
+ca-certificates
+python3
+file
+binutils
+libtalloc-dev
+libpcsclite-dev
+libusb-1.0-0-dev
+libgnutls28-dev
+libmnl-dev
+libsctp-dev
+libortp-dev
+dahdi-source
+libsqlite3-dev
+sqlite3

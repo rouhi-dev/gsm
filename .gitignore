@@ -4,3 +4,6 @@
 # site-specific lab overrides (real node addresses, users, SIM keys): never committed, anywhere
 *.local.yaml
 __pycache__/
+# laboratory-baseline infrastructure: mirrors, image logs and profile work areas (docs/INFRASTRUCTURE.md)
+/_cache/
+/_targets/

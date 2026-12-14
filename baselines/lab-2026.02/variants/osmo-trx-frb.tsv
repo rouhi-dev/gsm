@@ -1,0 +1,9 @@
+# Company osmo-trx fork ("frb-trx5P"): a DOWNSTREAM VARIANT, never a substitute for upstream osmo-trx 1.7.2.
+# Used only by profile lab-arm64-frbtrx. Evidence: lab superproject gitlink (98771e7d) and checkout (5410ee0);
+# company config names frb-trx5P.1.1 (c0eb207511a5), whose source is NOT available on this machine.
+# It adds a CPRI device back end (pure-virtual faraz_* methods, x86 SSE intrinsics without arch guard) and links
+# the closed library libfarazcpri, which is not available for any architecture here.
+# name	ref	ref_type	commit	tree	provider	status	notes
+osmo-trx-frb	frb-trx5P.0.0	lightweight-tag	98771e7d8b132ecdcab116775a3251a9a5c84d65	aec77d705f8dd337c42ea058c5cb51072ee7f30b	mirror:osmo-trx-frb	lab-repo (gitlink)	upstream 1.7.2 + 1 upstream commit + company commits
+osmo-trx-frb	4-enable-3sectors	branch-commit	5410ee047cad5225a1c3df5109c709b99bfb5107	4858918da07c02355c412ce847ddb0701d1237bf	mirror:osmo-trx-frb	lab-repo (checkout)	5P.0.0 + "Multisector modification" + "lrt and multisector configuration added"
+osmo-trx-frb	frb-trx5P.1.1	tag	c0eb207511a5	-	-	unavailable	named by the company config; source not on this machine
