@@ -80,7 +80,11 @@ def fingerprint_repo(path):
         for p in git(path, "ls-files", "-o", *extra, "--exclude-standard", "-z").split("\0"):
             if p:
                 full = os.path.join(path, p)
-                fp[f"file:{p}"] = f"{cat} {file_sha(full) if os.path.lexists(full) else 'missing'}"
+                if os.path.isdir(full) and not os.path.islink(full):
+                    # a nested repository (git lists it as one entry): its HEAD, not its files
+                    fp[f"file:{p}"] = f"{cat} nested-repo {git(full, 'rev-parse', 'HEAD').strip()}"
+                else:
+                    fp[f"file:{p}"] = f"{cat} {file_sha(full) if os.path.lexists(full) else 'missing'}"
     # gitlinks of this repository's own submodules: HEAD tree vs index vs actual checkout
     head_links = {l.split("\t")[1]: l.split()[2] for l in git(path, "ls-tree", "-r", "HEAD").splitlines() if l.split()[1] == "commit"}
     idx_links = {l.split("\t")[1]: l.split()[1] for l in git(path, "ls-files", "--stage").splitlines() if l.startswith("160000")}
